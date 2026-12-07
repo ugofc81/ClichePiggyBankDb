@@ -30,12 +30,14 @@ public class AccountController {
 
     @GetMapping
     public ResponseEntity<List<Account>> getAllAccounts() {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         log.info("Requested account list");
         return ResponseEntity.ok(new ArrayList<>(accountService.getAll()));
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<Account> getAccount(@PathVariable UUID id) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("accountId", id.toString());
         try {
             log.info("Requested account");
@@ -47,6 +49,7 @@ public class AccountController {
 
     @PutMapping("/{id}/reset")
     public ResponseEntity<Account> resetAccount(@PathVariable UUID id, @RequestParam("inquirerid") UUID inquirerId) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("accountId", id.toString());
         MDC.put("inquirerId", inquirerId.toString());
         try {

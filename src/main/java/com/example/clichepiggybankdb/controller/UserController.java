@@ -28,12 +28,14 @@ public class UserController {
 
     @GetMapping
     public ResponseEntity<List<User>> getAllUsers() {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         log.info("Requested user list");
         return ResponseEntity.ok(userService.getAll());// SQL: SELECT * FROM users;
     }
 
     @PostMapping
     public ResponseEntity<User> createUser(@RequestBody User newUser, @RequestParam("inquirerid") UUID inquirerId) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("inquirerId", inquirerId.toString());
         try {
             log.info("Requested user creation");
@@ -45,12 +47,14 @@ public class UserController {
 
     @PostMapping("/register")
     public ResponseEntity<User> register(@RequestBody User newUser) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         log.info("Requested registration");
         return ResponseEntity.ok(userService.register(newUser));
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<User> deleteUser(@PathVariable UUID id, @RequestParam("inquirerid") UUID inquirerId) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("userId", id.toString());
         MDC.put("inquirerId", inquirerId.toString());
         try {
@@ -64,6 +68,7 @@ public class UserController {
     @GetMapping("/{id}")
     public ResponseEntity<User> getUser(@PathVariable UUID id)
     {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("userId", id.toString());
         try {
             log.info("Requested user");
