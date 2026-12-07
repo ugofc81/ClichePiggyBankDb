@@ -12,6 +12,9 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.Date;
 import java.util.List;
 import java.util.Locale;
@@ -19,6 +22,8 @@ import java.util.UUID;
 
 @Service
 public class SanctionService {
+    private static final Logger log = LoggerFactory.getLogger(SanctionService.class);
+
     private final SanctionRepository sanctionRepository;
     private final UserRepository userRepository;
     private final AccountRepository accountRepository;
@@ -41,16 +46,20 @@ public class SanctionService {
 
     @Transactional
     public Sanction create(Sanction newSanction, UUID inquirerId) throws UserNotFoundException, InquirerNotFoundException, ForbiddenException {
+        log.info("creating sanction");
         if(!userRepository.existsById(newSanction.getReceiverGuid())) {
+            log.error("user not found");
             throw new UserNotFoundException(newSanction.getReceiverGuid());
         }
         if(!userRepository.existsById(inquirerId)) {
+            log.error("inquirer not found");
             throw new InquirerNotFoundException(inquirerId);
         }
 
         List<Role> inquirerRoles = roleRepository.findByUserGuid(inquirerId);
 
         if (!UserService.isAdmin(inquirerRoles) && !UserService.isUser(inquirerRoles)) {
+            log.error("inquirer lacking rights");
             throw new ForbiddenException(inquirerId);
         }
 
@@ -76,10 +85,13 @@ public class SanctionService {
                              Integer size,
                              Integer page,
                              UUID inquirerId) throws InquirerNotFoundException, ForbiddenException {
+        log.info("getting sanctions page");
         if(!userRepository.existsById(inquirerId)) {
+            log.error("inquirer not found");
             throw new InquirerNotFoundException(inquirerId);
         }
         if (!UserService.isUser(roleRepository.findByUserGuid(inquirerId))) {
+            log.error("inquirer lacking rights");
             throw new ForbiddenException(inquirerId);
         }
         String sanitizedSort;
@@ -112,10 +124,13 @@ public class SanctionService {
     }
 
     public Sanction get(UUID sanctionId, UUID inquirerId) throws SanctionNotFoundException, InquirerNotFoundException, ForbiddenException {
+        log.info("getting sanction");
         if(!userRepository.existsById(inquirerId)) {
+            log.error("inquirer not found");
             throw new InquirerNotFoundException(inquirerId);
         }
         if (!UserService.isUser(roleRepository.findByUserGuid(inquirerId))) {
+            log.error("inquirer lacking rights");
             throw new ForbiddenException(inquirerId);
         }
         Sanction sanction = sanctionRepository.findById(sanctionId)
@@ -130,15 +145,19 @@ public class SanctionService {
 
     @Transactional
     public Sanction like(UUID sanctionId, UUID inquirerId) throws SanctionNotFoundException, InquirerNotFoundException, ForbiddenException, AlreadyLikedException {
+        log.info("liking sanction");
         Sanction updatableSanction = sanctionRepository.findById(sanctionId)
                 .orElseThrow(() -> new SanctionNotFoundException(sanctionId));
         if(!userRepository.existsById(inquirerId)) {
+            log.error("inquirer not found");
             throw new InquirerNotFoundException(inquirerId);
         }
         if (!UserService.isUser(roleRepository.findByUserGuid(inquirerId))) {
+            log.error("inquirer lacking rights");
             throw new ForbiddenException(inquirerId);
         }
         if(likeRepository.existsByLikedGuidAndLikerGuid(sanctionId, inquirerId)) {
+            log.error("sanction already liked");
             throw new AlreadyLikedException(sanctionId, inquirerId);
         }
         Like newLike = new Like();
@@ -153,15 +172,19 @@ public class SanctionService {
 
     @Transactional
     public Sanction unlike(UUID sanctionId, UUID inquirerId) throws SanctionNotFoundException, InquirerNotFoundException, ForbiddenException {
+        log.info("unliking sanction");
         Sanction updatableSanction = sanctionRepository.findById(sanctionId)
                 .orElseThrow(() -> new SanctionNotFoundException(sanctionId));
         if(!userRepository.existsById(inquirerId)) {
+            log.error("inquirer not found");
             throw new InquirerNotFoundException(inquirerId);
         }
         if (!UserService.isUser(roleRepository.findByUserGuid(inquirerId))) {
+            log.error("inquirer lacking rights");
             throw new ForbiddenException(inquirerId);
         }
         if(!likeRepository.existsByLikedGuidAndLikerGuid(sanctionId, inquirerId)) {
+            log.error("like not found");
             throw new LikeNotFoundException(sanctionId, inquirerId);
         }
         Like deletableLike = likeRepository.findByLikedGuidAndLikerGuid(sanctionId, inquirerId).get();

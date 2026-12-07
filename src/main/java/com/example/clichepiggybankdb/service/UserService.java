@@ -7,6 +7,8 @@ import com.example.clichepiggybankdb.model.User;
 import com.example.clichepiggybankdb.repository.AccountRepository;
 import com.example.clichepiggybankdb.repository.RoleRepository;
 import com.example.clichepiggybankdb.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +18,8 @@ import java.util.UUID;
 
 @Service
 public class UserService {
+    private static final Logger log = LoggerFactory.getLogger(UserService.class);
+
     private final UserRepository userRepository;
     private final RoleRepository rolesRepository;
     private final AccountRepository accountRepository;
@@ -32,19 +36,24 @@ public class UserService {
     }
 
     public User get(UUID userId) throws UserNotFoundException {
+        log.info("getting user");
         return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
     }
 
     public List<User> getAll() {
+        log.info("getting users list");
         return userRepository.findAll();
     }
 
     @Transactional
     public User create(User newUser, UUID inquirerId) throws InquirerNotFoundException, ForbiddenException {
+        log.info("creating user");
         if (!userRepository.existsById(inquirerId)) {
+            log.error("inquirer not found");
             throw new InquirerNotFoundException(inquirerId);
         }
         if (!isAdmin(rolesRepository.findByUserGuid(inquirerId))) {
+            log.error("inquirer lacking rights");
             throw new ForbiddenException(inquirerId);
         }
 
@@ -62,13 +71,17 @@ public class UserService {
 
     @Transactional
     public User delete(UUID userId, UUID inquirerId) throws InquirerNotFoundException, ForbiddenException {
+        log.info("deleting user");
         if (!userRepository.existsById(inquirerId)) {
+            log.error("inquirer not found");
             throw new InquirerNotFoundException(inquirerId);
         }
         if (!isAdmin(rolesRepository.findByUserGuid(inquirerId))) {
+            log.error("inquirer lacking rights");
             throw new ForbiddenException(inquirerId);
         }
         if (userId.equals(inquirerId)) {
+            log.error("the user is trying to delete himself");
             throw new ForbiddenException(inquirerId);
         }
         User toBeDeleted = userRepository
@@ -78,6 +91,7 @@ public class UserService {
         List<Account> toBeVerified = accountRepository.findByOwnerGuid(userId);
         if (!toBeVerified.isEmpty()) {
             if (toBeVerified.getFirst().getBalance() > 0) {
+                log.error("trying to delete a user with outstanding balance");
                 throw new AccountNotEmptyException(toBeVerified.getFirst().getId());
             } else {
                 accountRepository.deleteById(toBeVerified.getFirst().getId());
@@ -91,8 +105,10 @@ public class UserService {
 
     @Transactional
     public User register(User newUser) throws InquirerNotFoundException, ForbiddenException {
+        log.info("registering new administrator");
         List<User> users = userRepository.findAll();
         if (!users.isEmpty()) {
+            log.error("registration already took place");
             throw new GoneException("first registering");
         }
 
