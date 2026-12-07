@@ -28,6 +28,7 @@ public class SanctionController {
 
     @PostMapping
     public ResponseEntity<Sanction> createSanction(@RequestBody Sanction newSanction, @RequestParam("inquirerid") UUID inquirerId) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("inquirerId", inquirerId.toString());
         try {
             log.info("Requested sanction creation");
@@ -45,6 +46,7 @@ public class SanctionController {
             @RequestParam(name = "size", defaultValue = "10") Integer size,
             @RequestParam(name = "page", defaultValue = "0") Integer page,
             @RequestParam("inquirerid") UUID inquirerId) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("inquirerId", inquirerId.toString());
         try {
             log.info("Requested sanction pagination");
@@ -58,6 +60,7 @@ public class SanctionController {
     @GetMapping("/{id}")
     public ResponseEntity<Sanction> getSanction(
             @PathVariable UUID id,  @RequestParam("inquirerid") UUID inquirerId) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("sanctionId", id.toString());
         MDC.put("inquirerId", inquirerId.toString());
         try {
@@ -71,6 +74,7 @@ public class SanctionController {
 
     @PostMapping("/{id}/like")
     public ResponseEntity<Sanction> likeSanction(@PathVariable UUID id, @RequestParam("inquirerid") UUID inquirerId) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("sanctionId", id.toString());
         MDC.put("inquirerId", inquirerId.toString());
         try {
@@ -83,6 +87,7 @@ public class SanctionController {
 
     @DeleteMapping("/{id}/like")
     public ResponseEntity<Sanction> unlikeSanction(@PathVariable UUID id, @RequestParam("inquirerid") UUID inquirerId) {
+        MDC.put("requestTraceGuid", UUID.randomUUID().toString());
         MDC.put("sanctionId", id.toString());
         MDC.put("inquirerId", inquirerId.toString());
         try {

@@ -17,6 +17,7 @@
             <encoder class="net.logstash.logback.encoder.LogstashEncoder">
                 <includeMdcKeyName>accountId</includeMdcKeyName>
                 <includeMdcKeyName>inquirerId</includeMdcKeyName>
+                <includeMdcKeyName>requestTraceGuid</includeMdcKeyName>
                 <includeMdcKeyName>sanctionId</includeMdcKeyName>
                 <includeMdcKeyName>userId</includeMdcKeyName>
             </encoder>
