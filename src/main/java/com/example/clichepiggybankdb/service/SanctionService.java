@@ -71,7 +71,6 @@ public class SanctionService {
         return sanctionRepository.save(newSanction);
     }
 
-    @Transactional
     public Page<Sanction> getPage( String sort,
                              String order,
                              Integer size,
@@ -112,7 +111,6 @@ public class SanctionService {
         return sanctionsPage;
     }
 
-    @Transactional
     public Sanction get(UUID sanctionId, UUID inquirerId) throws SanctionNotFoundException, InquirerNotFoundException, ForbiddenException {
         if(!userRepository.existsById(inquirerId)) {
             throw new InquirerNotFoundException(inquirerId);
