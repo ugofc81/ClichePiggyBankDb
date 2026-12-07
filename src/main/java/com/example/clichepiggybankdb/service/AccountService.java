@@ -27,17 +27,16 @@ public class AccountService {
         this.roleRepository = roleRepository;
     }
 
-    @Transactional
     public List<Account> getAll() throws InquirerNotFoundException, ForbiddenException {
         return accountRepository.findAll();
     }
 
-    @Transactional
     public Account get(UUID accountId) throws AccountNotFoundException {
         return accountRepository
                 .findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
     }
+
     @Transactional
     public Account reset(UUID accountId, UUID inquirerId) throws InquirerNotFoundException, ForbiddenException, AccountNotFoundException {
         if(!userRepository.existsById(inquirerId)) {

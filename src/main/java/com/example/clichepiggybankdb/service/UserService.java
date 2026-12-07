@@ -31,12 +31,10 @@ public class UserService {
         this.accountRepository = accountRepository;
     }
 
-    @Transactional
     public User get(UUID userId) throws UserNotFoundException {
         return userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
     }
 
-    @Transactional
     public List<User> getAll() {
         return userRepository.findAll();
     }
