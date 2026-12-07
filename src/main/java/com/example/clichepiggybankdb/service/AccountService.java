@@ -8,11 +8,16 @@ import com.example.clichepiggybankdb.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+
 import java.util.List;
 import java.util.UUID;
 
 @Service
 public class AccountService {
+    private static final Logger log = LoggerFactory.getLogger(AccountService.class);
+
     private final AccountRepository accountRepository;
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
@@ -28,10 +33,12 @@ public class AccountService {
     }
 
     public List<Account> getAll() throws InquirerNotFoundException, ForbiddenException {
+        log.info("get all accounts");
         return accountRepository.findAll();
     }
 
     public Account get(UUID accountId) throws AccountNotFoundException {
+        log.info("get account");
         return accountRepository
                 .findById(accountId)
                 .orElseThrow(() -> new AccountNotFoundException(accountId));
@@ -39,10 +46,13 @@ public class AccountService {
 
     @Transactional
     public Account reset(UUID accountId, UUID inquirerId) throws InquirerNotFoundException, ForbiddenException, AccountNotFoundException {
+        log.info("resetting account");
         if(!userRepository.existsById(inquirerId)) {
-        throw new InquirerNotFoundException(accountId);
-    }
+            log.error("inquirer not found");
+            throw new InquirerNotFoundException(accountId);
+        }
         if (!UserService.isAdmin(roleRepository.findByUserGuid(inquirerId))) {
+            log.error("inquirer lacking rights");
             throw new ForbiddenException(inquirerId);
         }
         Account current = accountRepository
