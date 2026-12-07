@@ -15,7 +15,9 @@
     <springProfile name="!local &amp; !default">
         <appender name="CONSOLE" class="ch.qos.logback.core.ConsoleAppender">
             <encoder class="net.logstash.logback.encoder.LogstashEncoder">
-                <includeMdcKeyName>traceId</includeMdcKeyName>
+                <includeMdcKeyName>accountId</includeMdcKeyName>
+                <includeMdcKeyName>inquirerId</includeMdcKeyName>
+                <includeMdcKeyName>sanctionId</includeMdcKeyName>
                 <includeMdcKeyName>userId</includeMdcKeyName>
             </encoder>
         </appender>
