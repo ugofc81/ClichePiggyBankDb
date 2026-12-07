@@ -45,10 +45,6 @@ public class SanctionController {
             @RequestParam(name = "size", defaultValue = "10") Integer size,
             @RequestParam(name = "page", defaultValue = "0") Integer page,
             @RequestParam("inquirerid") UUID inquirerId) {
-        MDC.put("sort", sort);
-        MDC.put("order", order);
-        MDC.put("size", size.toString());
-        MDC.put("page", page.toString());
         MDC.put("inquirerId", inquirerId.toString());
         try {
             log.info("Requested sanction pagination");
