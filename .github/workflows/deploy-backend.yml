@@ -10,7 +10,7 @@ jobs:
 
     services:
       mysql:
-        image: mysql:8.4            # use the same major version as your RDS instance
+        image: mysql:8.4
         env:
           MYSQL_ROOT_PASSWORD: secret
           MYSQL_DATABASE: user_db
@@ -26,41 +26,40 @@ jobs:
       - name: Checkout Repository
         uses: actions/checkout@v4
 
-      # 1. Compiles your Spring Boot 4.1.1 source code using Java 25
+      # 1. Compiles Spring Boot 4.1.1 source code using Java 25
       - name: Set up JDK 25
         uses: actions/setup-java@v4
         with:
           java-version: '25'
           distribution: 'corretto'
 
-
-      # 2. Configures the automated runner to use Gradle
+      # 2. Configure the automated runner to use Gradle
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
 
-      # 3. Grants execute permissions to the Gradle Wrapper and runs your test suites + packaging
-      - name: Build and Test JAR with Gradle
+      # 3. Grant execute permissions to the Gradle Wrapper and run test suites + packaging
+      - name: Build, Test JAR with Gradle and Verify Coverage
         run: |
           chmod +x ./gradlew
           ./gradlew clean build
 
-      # 4. Authenticate securely with AWS
-      - name: Configure AWS Credentials
-        uses: aws-actions/configure-aws-credentials@v4
+      # 4. Upload JaCoCo Coverage Report
+      - name: Upload JaCoCo Coverage Report
+        if: always() # Upload the report even if coverage verification fails
+        uses: actions/upload-artifact@v4
         with:
-          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          aws-region: us-east-1
+          name: jacoco-coverage-report
+          path: build/reports/jacoco/test/html
+          retention-days: 7
 
-      # 5. Deploys the built Gradle JAR binary package to Elastic Beanstalk
+      # 5. Deploy the built Gradle JAR binary package to Elastic Beanstalk
       - name: Deploy to Elastic Beanstalk
         uses: einaregilsson/beanstalk-deploy@v22
         with:
           aws_access_key: ${{ secrets.AWS_ACCESS_KEY_ID }}
           aws_secret_key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
           application_name: ClichePiggyBankDb
-          environment_name: ClichePiggyBankDb-acc  # <--- Matches your exact environment name
+          environment_name: ClichePiggyBankDb-acc
           version_label: "backend-acc-${{ github.sha }}"
           region: us-east-1
-          # 🔥 Gradle outputs built .jar binaries into the 'build/libs/' folder rather than 'target/'
           deployment_package: build/libs/ClichePiggyBankDb-0.0.1-SNAPSHOT.jar
