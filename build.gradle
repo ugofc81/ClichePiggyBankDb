@@ -9,6 +9,10 @@ group = 'com.example'
 version = '0.0.1-SNAPSHOT'
 description = 'ClichePiggyBankDb'
 
+jacoco {
+    toolVersion = "0.8.14" // Supports Java 25
+}
+
 java {
     toolchain {
         languageVersion = JavaLanguageVersion.of(25)
@@ -43,13 +47,28 @@ tasks.named('test') {
     environment "SPRING_DATASOURCE_USERNAME", "root"
     environment "SPRING_DATASOURCE_PASSWORD", "secret"
     environment "APP_CORS_ALLOWED-ORIGINS", "http://localhost:5173"
-    finalizedBy jacocoTestReport
+    finalizedBy tasks.named('jacocoTestReport')
 }
-jacocoTestReport {
-    dependsOn test // Tells Gradle to run tests before generating the report
+
+tasks.named('jacocoTestReport')  {
+    dependsOn tasks.named('test')
     reports {
-        xml.required = false
+        xml.required = true
         csv.required = false
         html.required = true // Generates a human-readable website report
     }
+}
+
+tasks.named('jacocoTestCoverageVerification') {
+    violationRules {
+        rule {
+            limit {
+                minimum = 0.80
+            }
+        }
+    }
+}
+
+tasks.named('check') {
+    dependsOn tasks.named('jacocoTestCoverageVerification')
 }
